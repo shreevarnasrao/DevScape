@@ -92,8 +92,7 @@ class NotificationService:
             status="PENDING",
         )
         notification.deliveries = [
-            NotificationDelivery(notification_id=notification.id, channel=c, status="PENDING")
-            for c in enabled
+            NotificationDelivery(channel=c, status="PENDING") for c in enabled
         ]
         notification = self.notifications.create(db, notification)
         logger.info(
