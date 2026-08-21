@@ -1,0 +1,69 @@
+# Configurable Multi-Channel Notification Platform — full stack in one command:
+#   docker compose up --build
+#
+# Four containers:
+#   db     — PostgreSQL with a named volume so data survives recreation
+#   api    — FastAPI REST service
+#   worker — scheduler/dispatcher loop (same image as api, different command)
+#   web    — nginx serving the frontend and proxying /api to the api container
+#
+# All credentials and environment-specific settings come from the .env file
+# (never committed; see .env.example) — nothing is baked into the images.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      SIMULATED_FAILURE_RATE: ${SIMULATED_FAILURE_RATE}
+      EMAIL_PROVIDERS: ${EMAIL_PROVIDERS}
+      SMS_PROVIDERS: ${SMS_PROVIDERS}
+      PUSH_PROVIDERS: ${PUSH_PROVIDERS}
+      LOG_LEVEL: ${LOG_LEVEL}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"   # exposed for convenience (API docs); the UI uses nginx
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      SIMULATED_FAILURE_RATE: ${SIMULATED_FAILURE_RATE}
+      EMAIL_PROVIDERS: ${EMAIL_PROVIDERS}
+      SMS_PROVIDERS: ${SMS_PROVIDERS}
+      PUSH_PROVIDERS: ${PUSH_PROVIDERS}
+      LOG_LEVEL: ${LOG_LEVEL}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
