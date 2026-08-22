@@ -26,7 +26,12 @@ docker compose up --build
 
 Open http://localhost:8080
 
-Backend api is http://localhost:8000
+If it says the api is unreachable, postgres is probably still starting. Wait a few seconds and refresh. If you had an older version of this project, wipe the old db volume first:
+
+```
+docker compose down -v
+docker compose up --build
+```
 
 To stop:
 
