@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Notification Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>Notification Platform</h1>
+
+  <h2>Preferences</h2>
+  <div>
+    User:
+    <select id="prefUser"></select>
+    Type:
+    <select id="prefType">
+      <option value="order_confirmation">Order Confirmation</option>
+      <option value="password_reset">Password Reset</option>
+      <option value="promotional_campaign">Promotional Campaign</option>
+      <option value="security_alert">Security Alert</option>
+    </select>
+    <label><input type="checkbox" id="ch_email" /> email</label>
+    <label><input type="checkbox" id="ch_sms" /> sms</label>
+    <label><input type="checkbox" id="ch_push" /> push</label>
+    <button id="savePref">Save preferences</button>
+    <span id="prefMsg"></span>
+  </div>
+
+  <h2>Send notification</h2>
+  <div>
+    User:
+    <select id="sendUser"></select>
+    Type:
+    <select id="sendType">
+      <option value="order_confirmation">Order Confirmation</option>
+      <option value="password_reset">Password Reset</option>
+      <option value="promotional_campaign">Promotional Campaign</option>
+      <option value="security_alert">Security Alert</option>
+    </select>
+    <br />
+    Email: <input id="sendEmail" />
+    Phone: <input id="sendPhone" />
+    Device: <input id="sendDevice" />
+    <br />
+    When:
+    <label><input type="radio" name="mode" value="now" checked /> now</label>
+    <label><input type="radio" name="mode" value="delay" /> delay</label>
+    <label><input type="radio" name="mode" value="datetime" /> date/time</label>
+    Delay (sec): <input id="delaySec" type="number" value="20" />
+    At: <input id="atTime" type="datetime-local" />
+    <button id="sendBtn">Send</button>
+    <span id="sendMsg"></span>
+  </div>
+
+  <h2>Notifications</h2>
+  <button id="refreshBtn">Refresh</button>
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr>
+        <th>id</th>
+        <th>type</th>
+        <th>status</th>
+        <th>channels</th>
+        <th>scheduled</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="listBody"></tbody>
+  </table>
+
+  <div id="detail" style="display:none; margin-top:20px;">
+    <h2>Detail</h2>
+    <pre id="detailPre"></pre>
+    <button id="closeDetail">close</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

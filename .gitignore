@@ -1,26 +1,11 @@
-# Environment / credentials — never commit these
 .env
-*.env
-!.env.example
-
-# Python
 __pycache__/
-*.py[cod]
+*.pyc
 .venv/
 venv/
-*.egg-info/
 .pytest_cache/
-
-# Logs
-logs/
 *.log
-
-# Local databases
-*.sqlite3
-*.db
-
-# Editors / OS
-.vscode/
 .idea/
+.vscode/
 .DS_Store
 Thumbs.db

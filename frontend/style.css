@@ -1,0 +1,35 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+}
+
+h1 {
+  font-size: 22px;
+}
+
+h2 {
+  margin-top: 28px;
+  font-size: 18px;
+}
+
+input, select, button {
+  margin: 4px;
+  padding: 4px;
+}
+
+table {
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+#prefMsg, #sendMsg {
+  margin-left: 8px;
+}
+
+.ok {
+  color: green;
+}
+
+.bad {
+  color: red;
+}

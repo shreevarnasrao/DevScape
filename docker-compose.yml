@@ -1,68 +1,31 @@
-# Configurable Multi-Channel Notification Platform — full stack in one command:
-#   docker compose up --build
-#
-# Four containers:
-#   db     — PostgreSQL with a named volume so data survives recreation
-#   api    — FastAPI REST service
-#   worker — scheduler/dispatcher loop (same image as api, different command)
-#   web    — nginx serving the frontend and proxying /api to the api container
-#
-# All credentials and environment-specific settings come from the .env file
-# (never committed; see .env.example) — nothing is baked into the images.
-
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:15
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: notify
+      POSTGRES_PASSWORD: notify
+      POSTGRES_DB: notifydb
     volumes:
       - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 3s
-      timeout: 3s
-      retries: 15
     restart: unless-stopped
 
-  api:
+  backend:
     build: ./backend
+    env_file: .env
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      SIMULATED_FAILURE_RATE: ${SIMULATED_FAILURE_RATE}
-      EMAIL_PROVIDERS: ${EMAIL_PROVIDERS}
-      SMS_PROVIDERS: ${SMS_PROVIDERS}
-      PUSH_PROVIDERS: ${PUSH_PROVIDERS}
-      LOG_LEVEL: ${LOG_LEVEL}
-    depends_on:
-      db:
-        condition: service_healthy
+      DATABASE_URL: postgresql://notify:notify@db:5432/notifydb
     ports:
-      - "8000:8000"   # exposed for convenience (API docs); the UI uses nginx
-    restart: unless-stopped
-
-  worker:
-    build: ./backend
-    command: ["python", "-m", "app.worker"]
-    environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      SIMULATED_FAILURE_RATE: ${SIMULATED_FAILURE_RATE}
-      EMAIL_PROVIDERS: ${EMAIL_PROVIDERS}
-      SMS_PROVIDERS: ${SMS_PROVIDERS}
-      PUSH_PROVIDERS: ${PUSH_PROVIDERS}
-      LOG_LEVEL: ${LOG_LEVEL}
+      - "8000:8000"
     depends_on:
-      db:
-        condition: service_healthy
+      - db
     restart: unless-stopped
 
-  web:
+  frontend:
     build: ./frontend
-    depends_on:
-      - api
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "8080:80"
+    depends_on:
+      - backend
     restart: unless-stopped
 
 volumes:
